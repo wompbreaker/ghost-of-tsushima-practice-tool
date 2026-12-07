@@ -25,7 +25,9 @@ var lock_enabled := false
 
 # block
 var blocking := false
-var block_since := 0.0
+var block_since := 0.0             # parry timing starts here
+var block_pressed_at := -10.0
+var block_held := false
 var block_ready_at := -1.0
 
 # attack
@@ -82,6 +84,7 @@ func reset() -> void:
 	counter_glow = false
 	last_hit_clock = -10.0
 	block_ready_at = -1.0
+	block_pressed_at = -10.0
 	combo = -1
 	target = null
 	velocity = Vector3.ZERO
@@ -135,6 +138,11 @@ func _read_buffer_inputs() -> void:
 		_buffer("dodge")
 		dodge_input = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 		_check_late("DODGE")
+	# same source as the guard itself: "just pressed" can arrive a tick later
+	var held := Input.is_action_pressed("block")
+	if held and not block_held:
+		block_pressed_at = clock
+	block_held = held
 	if Input.is_action_just_pressed("block"):
 		_check_late("BLOCK")
 	for i in 4:
@@ -198,7 +206,9 @@ func _state_free(delta: float) -> void:
 	var want_block := Input.is_action_pressed("block") and (blocking or clock >= block_ready_at)
 	if want_block and not blocking:
 		blocking = true
-		block_since = clock
+		# timed from the key press: a guard that comes back while the key is
+		# still held (after an attack, dodge or hit) blocks but cannot parry
+		block_since = block_pressed_at
 		rig.pose_block()
 	elif not want_block and blocking:
 		blocking = false
