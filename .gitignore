@@ -21,5 +21,13 @@ mono_crash.*.json
 
 # Export outputs
 *.exe
+build/
+export/
+
 # Uncomment if your project does not version PCK files as runtime dependencies.
-# *.pck
+*.pck
+
+# Other ignores
+.vscode/
+.DS_Store
+Thumbs.db

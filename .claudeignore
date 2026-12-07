@@ -1,0 +1,42 @@
+# Godot generated / cache
+.godot/
+.import/
+*.import
+.mono/
+data_*/
+
+# Export output and builds
+build/
+export/
+*.exe
+*.pck
+*.zip
+*.apk
+
+# Large binary assets (Claude can't read them usefully)
+*.png
+*.jpg
+*.jpeg
+*.wav
+*.ogg
+*.mp3
+*.glb
+*.gltf
+*.fbx
+*.blend
+*.blend1
+*.psd
+*.ttf
+*.otf
+
+# Editor / OS noise
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+
+# Secrets
+.env
+.env.*
