@@ -292,6 +292,7 @@ func _state_attack(delta: float) -> void:
 			if buffered == "dodge" and clock <= buffer_until:
 				_try_buffered()          # dodge-cancel out of recovery
 			elif phase_t >= data["recover"] * 0.55:
+				combo_clock = clock      # chaining keeps the combo going
 				_try_buffered()          # chain next attack
 			if state == State.ATTACK and phase_t >= data["recover"]:
 				state = State.FREE
