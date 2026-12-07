@@ -162,7 +162,7 @@ func _strike(delta: float, dir: Vector3, dist: float) -> void:
 
 
 func _impact() -> void:
-	var to := player.global_position - global_position
+	var to := player.threat_position() - global_position
 	to.y = 0.0
 	if to.length() > REACH:
 		return        # whiff: player moved out of range

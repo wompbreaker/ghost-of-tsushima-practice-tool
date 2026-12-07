@@ -44,6 +44,7 @@ var buffer_until := 0.0
 # dodge / stagger
 var dodge_t := 0.0
 var dodge_dir := Vector3.ZERO
+var dodge_origin := Vector3.ZERO
 var stagger_t := 0.0
 
 # counters and timing feedback
@@ -337,6 +338,7 @@ func _start_dodge() -> void:
 	blocking = false
 	state = State.DODGE
 	dodge_t = 0.0
+	dodge_origin = global_position
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if input.length() > 0.1:
 		dodge_dir = (Basis(Vector3.UP, cam_rig.yaw) * Vector3(input.x, 0.0, input.y)).normalized()
@@ -372,6 +374,14 @@ func _check_late(kind: String) -> void:
 
 
 # ------------------------------------------------------------------ being attacked
+## Where a strike must reach to connect. During i-frames this is where the dodge
+## began, so moving out of range still counts as a perfect dodge.
+func threat_position() -> Vector3:
+	if state == State.DODGE and dodge_t <= Config.dodge_iframes():
+		return dodge_origin
+	return global_position
+
+
 ## Called by an enemy at the instant its strike lands.
 ## Returns "parried", "dodged", "blocked", "hit" or "none".
 func receive_attack(attacker: Enemy, unblockable: bool, base_damage: float) -> String:
