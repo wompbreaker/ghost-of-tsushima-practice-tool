@@ -36,6 +36,7 @@ func _ready() -> void:
 func reset_session() -> void:
 	for n in get_tree().get_nodes_in_group("enemies"):
 		n.remove_from_group("enemies")
+		n.set_physics_process(false)    # or it ticks once more and can take a token or hit
 		n.queue_free()
 	attackers_active = 0
 	respawn_timer = -1.0
