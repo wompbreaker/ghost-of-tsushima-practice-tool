@@ -23,6 +23,7 @@ var t := 0.0
 var windup_time := 0.85
 var has_token := false
 var charging := false
+var charge_t := 0.0
 var unblockable := false
 var side_swing := false
 var impact_done := false
@@ -93,11 +94,14 @@ func _approach(delta: float, dir: Vector3, dist: float) -> void:
 	cooldown -= delta
 	var desired := Vector3.ZERO
 	if charging:
-		if dist > ATTACK_DIST:
-			desired = dir * SPEED * 1.3
-		else:
+		charge_t += delta
+		if dist <= ATTACK_DIST:
 			_begin_windup()
 			return
+		if charge_t >= Config.enemy_charge_timeout:
+			_give_up_charge()
+		else:
+			desired = dir * SPEED * 1.3
 	else:
 		var tangent := dir.cross(Vector3.UP) * strafe_dir
 		if dist < 3.2:
@@ -110,9 +114,18 @@ func _approach(delta: float, dir: Vector3, dist: float) -> void:
 			if director.request_attack_token(self):
 				has_token = true
 				charging = true
+				charge_t = 0.0
 			else:
 				cooldown = 0.6
 	_steer(desired, delta)
+
+
+## Blocked or outrun: hand the turn to someone else. The cooldown is long enough
+## for a waiting enemy, which retries every 0.6 s, to take it first.
+func _give_up_charge() -> void:
+	_release_token()
+	charging = false
+	cooldown = randf_range(1.5, 3.5) / Config.d("aggression")
 
 
 func _begin_windup() -> void:

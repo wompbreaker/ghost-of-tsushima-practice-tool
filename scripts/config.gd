@@ -37,6 +37,7 @@ var enemy_windup := 0.85
 var enemy_recover := 0.8
 var enemy_stagger := 1.6
 var enemy_damage := 20.0
+var enemy_charge_timeout := 4.0    # gives up the attack turn if it can't get in range by then
 
 
 func d(key: String) -> float:
