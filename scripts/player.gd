@@ -130,6 +130,9 @@ func _read_buffer_inputs() -> void:
 		_buffer("heavy")
 	if Input.is_action_just_pressed("dodge"):
 		_buffer("dodge")
+		_check_late("DODGE")
+	if Input.is_action_just_pressed("block"):
+		_check_late("BLOCK")
 	for i in 4:
 		if Input.is_action_just_pressed("stance_%d" % (i + 1)):
 			_set_stance(i)
@@ -192,7 +195,6 @@ func _state_free(delta: float) -> void:
 	if want_block and not blocking:
 		blocking = true
 		block_since = clock
-		_check_late("BLOCK")
 		rig.pose_block()
 	elif not want_block and blocking:
 		blocking = false
@@ -340,7 +342,6 @@ func _start_dodge() -> void:
 		dodge_dir = (Basis(Vector3.UP, cam_rig.yaw) * Vector3(input.x, 0.0, input.y)).normalized()
 	else:
 		dodge_dir = global_transform.basis.z    # backstep
-	_check_late("DODGE")
 	rig.dodge_anim(Config.dodge_duration)
 	rig.pose_idle(0.1)
 
