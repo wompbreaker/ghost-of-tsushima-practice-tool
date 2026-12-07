@@ -27,7 +27,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if player != null and player.has_target():
 		return
 	yaw -= m.relative.x * Config.mouse_sensitivity
-	pitch = clampf(pitch - m.relative.y * Config.mouse_sensitivity, -1.2, 0.4)
+	pitch = clampf(pitch - m.relative.y * Config.mouse_sensitivity, -1.2, 0.25)      # higher puts the camera underground
 
 
 func _process(delta: float) -> void:
