@@ -45,6 +45,8 @@ var buffer_until := 0.0
 var dodge_t := 0.0
 var dodge_dir := Vector3.ZERO
 var dodge_origin := Vector3.ZERO
+var dodge_input := Vector2.ZERO    # direction held when dodge was pressed
+var dodge_steerable := false
 var stagger_t := 0.0
 
 # counters and timing feedback
@@ -131,6 +133,7 @@ func _read_buffer_inputs() -> void:
 		_buffer("heavy")
 	if Input.is_action_just_pressed("dodge"):
 		_buffer("dodge")
+		dodge_input = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 		_check_late("DODGE")
 	if Input.is_action_just_pressed("block"):
 		_check_late("BLOCK")
@@ -340,16 +343,28 @@ func _start_dodge() -> void:
 	dodge_t = 0.0
 	dodge_origin = global_position
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	if input.length() > 0.1:
-		dodge_dir = (Basis(Vector3.UP, cam_rig.yaw) * Vector3(input.x, 0.0, input.y)).normalized()
-	else:
+	if input.length() <= 0.1:
+		input = dodge_input          # buffered dodge: the key may be released by now
+	dodge_steerable = input.length() <= 0.1
+	if dodge_steerable:
 		dodge_dir = global_transform.basis.z    # backstep
+	else:
+		dodge_dir = _camera_relative(input)
 	rig.dodge_anim(Config.dodge_duration)
 	rig.pose_idle(0.1)
 
 
+func _camera_relative(input: Vector2) -> Vector3:
+	return (Basis(Vector3.UP, cam_rig.yaw) * Vector3(input.x, 0.0, input.y)).normalized()
+
+
 func _state_dodge(delta: float) -> void:
 	dodge_t += delta
+	if dodge_steerable and dodge_t <= Config.dodge_direction_grace:
+		var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+		if input.length() > 0.1:
+			dodge_dir = _camera_relative(input)
+			dodge_steerable = false
 	var k := 1.0 - dodge_t / Config.dodge_duration
 	var speed := 2.0 + 8.0 * maxf(k, 0.0)
 	velocity.x = dodge_dir.x * speed

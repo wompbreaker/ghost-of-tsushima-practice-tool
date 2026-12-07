@@ -27,6 +27,7 @@ var mouse_sensitivity := 0.0025
 var parry_window_base := 0.20     # block raised <= this long before impact = perfect parry
 var dodge_iframes_base := 0.30    # invulnerable this long after pressing dodge
 var dodge_duration := 0.55
+var dodge_direction_grace := 0.08  # a direction pressed this soon after dodge still steers it
 var counter_window := 1.5         # time to land a counter after a perfect dodge
 var light := {"windup": 0.12, "active": 0.10, "recover": 0.28, "damage": 25.0, "range": 2.6, "cone": 70.0}
 var heavy := {"windup": 0.30, "active": 0.12, "recover": 0.55, "damage": 50.0, "range": 2.8, "cone": 80.0}
