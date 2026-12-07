@@ -39,9 +39,8 @@ var combo := -1
 var combo_clock := -10.0
 var swing_dir := 1.0
 
-# input buffer
+# input buffer: the latest press waits until the current action can use it
 var buffered := ""
-var buffer_until := 0.0
 
 # dodge / stagger
 var dodge_t := 0.0
@@ -131,11 +130,11 @@ func _best_target(exclude: Enemy = null) -> Enemy:
 
 func _read_buffer_inputs() -> void:
 	if Input.is_action_just_pressed("light_attack"):
-		_buffer("light")
+		buffered = "light"
 	if Input.is_action_just_pressed("heavy_attack"):
-		_buffer("heavy")
+		buffered = "heavy"
 	if Input.is_action_just_pressed("dodge"):
-		_buffer("dodge")
+		buffered = "dodge"
 		dodge_input = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 		_check_late("DODGE")
 	# same source as the guard itself: "just pressed" can arrive a tick later
@@ -148,11 +147,6 @@ func _read_buffer_inputs() -> void:
 	for i in 4:
 		if Input.is_action_just_pressed("stance_%d" % (i + 1)):
 			_set_stance(i)
-
-
-func _buffer(action: String) -> void:
-	buffered = action
-	buffer_until = clock + 0.3
 
 
 func _set_stance(i: int) -> void:
@@ -190,9 +184,6 @@ func _physics_process(delta: float) -> void:
 
 
 func _try_buffered() -> void:
-	if buffered == "" or clock > buffer_until:
-		buffered = ""
-		return
 	var a := buffered
 	buffered = ""
 	match a:
@@ -299,7 +290,7 @@ func _state_attack(delta: float) -> void:
 		2:
 			velocity.x = lerpf(velocity.x, 0.0, clampf(12.0 * delta, 0.0, 1.0))
 			velocity.z = lerpf(velocity.z, 0.0, clampf(12.0 * delta, 0.0, 1.0))
-			if buffered == "dodge" and clock <= buffer_until:
+			if buffered == "dodge":
 				_try_buffered()          # dodge-cancel out of recovery
 			elif phase_t >= data["recover"] * 0.55:
 				combo_clock = clock      # chaining keeps the combo going
@@ -452,6 +443,7 @@ func receive_attack(attacker: Enemy, unblockable: bool, base_damage: float) -> S
 		_die()
 		return "hit"
 	blocking = false
+	buffered = ""                # presses from before the hit are dropped
 	state = State.STAGGER
 	stagger_t = 0.35
 	rig.flash(Color(1.0, 0.15, 0.1), 0.3)
